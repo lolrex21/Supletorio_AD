@@ -51,7 +51,7 @@ cp kafka/consumidor/.env.example kafka/consumidor/.env
 
 ### 2. NGINX - `nginx/distristore.conf`
 
-En los bloques `upstream`, reemplazar `10.0.0.5` por la IP de la máquina donde corren las APIs:
+En los bloques `upstream`, reemplazar `10.79.9.27` por la IP de la máquina donde corren las APIs:
 
 ```nginx
 upstream pedidos {
@@ -66,9 +66,9 @@ Lo mismo para `inventario` (5003), `facturacion` (5004) y `logistica` (5005).
 
 | Campo | VM1 | VM2 |
 |---|---|---|
-| `unicast_src_ip` | IP de la VM1 (`10.0.0.7`) | IP de la VM2 (`10.0.0.8`) |
-| `unicast_peer` | IP de la VM2 (`10.0.0.8`) | IP de la VM1 (`10.0.0.7`) |
-| `virtual_ipaddress` | IP virtual (`10.0.0.100/24`) | La misma IP virtual |
+| `unicast_src_ip` | IP de la VM1 (`10.79.9.66`) | IP de la VM2 (`10.79.9.65`) |
+| `unicast_peer` | IP de la VM2 (`10.79.9.65`) | IP de la VM1 (`10.79.9.66`) |
+| `virtual_ipaddress` | IP virtual (`10.79.9.100/19`) | La misma IP virtual |
 | `interface` | Interfaz de red (`enp0s3`) | Interfaz de red |
 
 La interfaz se consulta con `ip a`.
@@ -86,7 +86,7 @@ KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://IP_KAFKA:9092
 Apuntar a la IP virtual de Keepalived (o a la IP de NGINX si no se usa Keepalived):
 
 ```dart
-const String baseUrl = 'http://10.0.0.100';
+const String baseUrl = 'http://10.79.9.100';
 ```
 
 ## Levantar el proyecto
