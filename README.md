@@ -11,14 +11,15 @@ Sistema distribuido de pedidos compuesto por:
 | Kafka + consumidor (MongoDB) | `kafka/` | 9092 |
 | Balanceador NGINX | `nginx/` | 80 |
 | Alta disponibilidad Keepalived | `keepalived/` | IP virtual |
-| Base de datos PostgreSQL | `base_datos/` | 5432 |
+| Base de datos PostgreSQL (Supabase) | `base_datos/` | - |
+| MongoDB (Atlas) | - | - |
 | App Flutter | `app_flutter/` | - |
 
 ## Requisitos
 
 - Python 3.10+
-- PostgreSQL
-- MongoDB
+- Cuenta en Supabase (PostgreSQL)
+- Cuenta en MongoDB Atlas
 - Docker (para Kafka)
 - NGINX y Keepalived (en las VMs del balanceador)
 - Flutter SDK
@@ -41,12 +42,12 @@ cp kafka/consumidor/.env.example kafka/consumidor/.env
 
 | Variable | Archivos | Qué poner |
 |---|---|---|
-| `DATABASE_URL` | `api_pedidos`, `api_inventario`, `api_logistica`, `facturacion_soap` | `postgresql://usuario:clave@IP_POSTGRES:5432/nombre_bd` |
+| `DATABASE_URL` | `api_pedidos`, `api_inventario`, `api_logistica`, `facturacion_soap` Cadena de conexión de Supabase (Project Settings > Database > Connection string) |
 | `JWT_SECRET` | `api_pedidos`, `api_inventario`, `api_logistica` | El mismo secreto en los tres servicios |
 | `URL_LOGISTICA` | `api_pedidos` | `http://IP_LOGISTICA:5005` |
 | `URL_FACTURACION` | `api_pedidos` | `http://IP_FACTURACION:5004` |
 | `KAFKA_SERVIDOR` | `api_pedidos`, `kafka/consumidor` | `IP_KAFKA:9092` |
-| `MONGO_URI` | `api_pedidos`, `kafka/consumidor` | `mongodb://IP_MONGO:27017` |
+| `MONGO_URI` | `api_pedidos`, `kafka/consumidor` Cadena de conexión de Atlas (`mongodb+srv://usuario:clave@cluster.mongodb.net/`) |
 
 ### 2. NGINX - `nginx/distristore.conf`
 
@@ -90,12 +91,20 @@ const String baseUrl = 'http://10.0.0.100';
 
 ## Levantar el proyecto
 
-### Base de datos
+### Base de datos PostgreSQL (Supabase)
 
-```bash
-psql -U postgres -d nombre_bd -f base_datos/01_esquema.sql
-psql -U postgres -d nombre_bd -f base_datos/02_datos.sql
-```
+1. Crear un proyecto en [Supabase](https://supabase.com).
+2. Abrir **SQL Editor** y ejecutar, en este orden, el contenido de:
+   - `base_datos/01_esquema.sql`
+   - `base_datos/02_datos.sql`
+3. Copiar la cadena de conexión desde **Project Settings > Database > Connection string** y ponerla en `DATABASE_URL` de cada `.env`.
+
+### MongoDB (Atlas)
+
+1. Crear un cluster en [MongoDB Atlas](https://www.mongodb.com/atlas).
+2. En **Database Access**, crear un usuario con su contraseña.
+3. En **Network Access**, agregar la IP de las máquinas donde corren `api_pedidos` y el consumidor de Kafka.
+4. Copiar la cadena de conexión desde **Connect > Drivers** y ponerla en `MONGO_URI` de `api_pedidos/.env` y `kafka/consumidor/.env`.
 
 ### Kafka
 
