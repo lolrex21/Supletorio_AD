@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             xmlns:tns="http://distristore.com/facturacion"
+             targetNamespace="http://distristore.com/facturacion">
+  <types>
+    <xsd:schema targetNamespace="http://distristore.com/facturacion"
+                elementFormDefault="unqualified">
+      <xsd:element name="GenerarFactura">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="pedido_id" type="xsd:int"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GenerarFacturaResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="numero" type="xsd:string"/>
+            <xsd:element name="subtotal" type="xsd:decimal"/>
+            <xsd:element name="impuesto" type="xsd:decimal"/>
+            <xsd:element name="total" type="xsd:decimal"/>
+            <xsd:element name="duplicada" type="xsd:boolean"/>
+            <xsd:element name="xml_factura" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+  <message name="SolicitudFactura">
+    <part name="parametros" element="tns:GenerarFactura"/>
+  </message>
+  <message name="RespuestaFactura">
+    <part name="parametros" element="tns:GenerarFacturaResponse"/>
+  </message>
+  <portType name="FacturacionPuerto">
+    <operation name="GenerarFactura">
+      <input message="tns:SolicitudFactura"/>
+      <output message="tns:RespuestaFactura"/>
+    </operation>
+  </portType>
+  <binding name="FacturacionSoap" type="tns:FacturacionPuerto">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GenerarFactura">
+      <soap:operation soapAction="GenerarFactura"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+  <service name="Facturacion">
+    <port name="FacturacionSoap" binding="tns:FacturacionSoap">
+      <soap:address location="http://10.0.0.100/soap"/>
+    </port>
+  </service>
+</definitions>
